@@ -2,8 +2,10 @@ package com.slotpad
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
@@ -12,6 +14,9 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.*
 
 /**
@@ -48,6 +53,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // タイトルバーは出さない。Android 15 以降では画面が端まで広がり、
+        // タイトルバーが先頭のボタンに重なって押しにくくなるため
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
         store = MappingStore(this)
 
         val root = LinearLayout(this).apply {
@@ -197,6 +205,15 @@ class MainActivity : Activity() {
         // 明示的に WRAP_CONTENT にする。
         setContentView(ScrollView(this).apply {
             isFillViewport = true
+            // Android 15 以降はステータスバーやナビゲーションバーの下まで
+            // 画面が広がるので、その分だけ内側に寄せる
+            setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                WindowInsets.CONSUMED
+            }
             addView(
                 root,
                 android.widget.FrameLayout.LayoutParams(
@@ -205,6 +222,17 @@ class MainActivity : Activity() {
                 )
             )
         })
+        matchStatusBarToTheme()
+    }
+
+    /** 明るいテーマのときは、ステータスバーの時刻やアイコンを暗い色にする */
+    private fun matchStatusBarToTheme() {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        // Android 14 以前はステータスバーに色が付いているので、既定のままにする
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+        window.insetsController?.setSystemBarsAppearance(if (night) 0 else light, light)
     }
 
     override fun onResume() {

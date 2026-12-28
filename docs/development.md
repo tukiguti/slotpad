@@ -27,13 +27,27 @@
 
 ## エミュレータでの確認
 
-`adb shell input` と `adb emu event` のキーは、サービスの `onKeyEvent()` に届かない。以前の検証では次の方法を使った。
+`adb shell input` と `adb emu event` のキーは、サービスの `onKeyEvent()` に届かない。
+`adb shell uinput` で仮想のゲームパッドを作ると、ボタンもレバーも実物と同じ経路で届く。
 
-- 一時的なブロードキャストの受け口を作り、`KeyEvent` と `MotionEvent` をサービスに直接渡す
-- 開発者オプションの「ポインタの位置」で、指の上げ下げを見る
-- `TYPE_ACCESSIBILITY_OVERLAY` の全画面 View を置き、`ACTION_DOWN`・`ACTION_UP`・`ACTION_CANCEL` の時刻を記録する
+```
+adb shell uinput - < pad.json
+```
 
-これらの検証用コードはリポジトリに残っていない。
+`pad.json` には、登録と入力を 1 行ずつ書く。次は `BUTTON_A` を 80ms 押す例。
+
+```
+{"id":1,"command":"register","name":"Test Pad","vid":121,"pid":6,"bus":"usb","configuration":[{"type":100,"data":[1]},{"type":101,"data":[304,305,307,308]}]}
+{"id":1,"command":"delay","duration":2500}
+{"id":1,"command":"inject","events":[1,304,1,0,0,0]}
+{"id":1,"command":"delay","duration":80}
+{"id":1,"command":"inject","events":[1,304,0,0,0,0]}
+{"id":1,"command":"delay","duration":1000}
+```
+
+届いたタッチは、全画面の View で `ACTION_DOWN`・`ACTION_UP`・`ACTION_CANCEL` を記録するアプリを前面に出して確かめる。
+
+APK を入れた直後にユーザー補助を有効にすると、設定が消えることがある。数秒待ってから有効にする。
 
 新しい AVD では、ユーザー補助を有効にする前に次を実行する。
 

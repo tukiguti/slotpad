@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   キー入力を拾ってタップを合成するだけなので、
-  ウィンドウ状態の監視（typeWindowStateChanged）は宣言しない。
-  前面アプリを覗く権限を持たないほうが安全なため。
+  accessibilityEventTypes は指定せず、イベントを一切受け取らない。
+  前面アプリの画面の切り替わりなどを知る必要がないため。
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/service_description"
-    android:accessibilityEventTypes="typeAllMask"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="100"
     android:canPerformGestures="true"
