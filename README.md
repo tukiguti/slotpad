@@ -54,3 +54,7 @@ adb で入れたあとは、開発者オプションの USB デバッグを OFF 
 | [docs/design.md](docs/design.md) | 設計と、その形にした理由 |
 | [docs/development.md](docs/development.md) | 開発環境と動作確認の方法 |
 | [docs/history.md](docs/history.md) | 作った経緯と変更の記録 |
+
+## ライセンス
+
+[MIT License](LICENSE)
