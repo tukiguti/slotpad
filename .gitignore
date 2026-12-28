@@ -1,0 +1,17 @@
+# ビルドの生成物
+.gradle/
+build/
+*.apk
+*.aab
+
+# 端末ごとの設定
+local.properties
+.idea/
+*.iml
+
+# 署名鍵
+*.jks
+*.keystore
+keystore.properties
+
+.DS_Store
